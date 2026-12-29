@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Zoujj WhatsApp Popup
- * Description: Polite delayed WhatsApp chat card + floating button for the official number, plus a contrast/readability fix for the homepage "Trusted By Thousands" section. No auto-redirect, dismissible, appears 3.5s after page load; stays closed for the rest of the tab session after an explicit close (a new tab/session shows it again).
- * Version: 1.3.0
+ * Description: Polite delayed WhatsApp chat card + floating button for the official number, plus a contrast/readability fix for the homepage "Trusted By Thousands" section. No auto-redirect, dismissible, appears 3.5s after page load as a full-page dialog on mobile and desktop; stays closed for the rest of the tab session after an explicit close (a new tab/session shows it again).
+ * Version: 1.4.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -66,29 +66,41 @@ function zoujj_wa_popup_render() {
 			#zj-wa-root { right: 12px; bottom: 14px; }
 			#zj-wa-root .zj-wa-fab { width: 52px; height: 52px; margin-left: auto; }
 		}
-		@media (max-width: 767px) {
-			html.zj-wa-lock, html.zj-wa-lock body { overflow: hidden !important; }
-			html.zj-wa-lock #crisp-chatbox, html.zj-wa-lock .crisp-client, html.zj-wa-lock #crisp-chatbox * { display: none !important; }
-			#zj-wa-root .zj-wa-card {
-				position: fixed; inset: 0; right: 0; left: 0; top: 0; bottom: 0;
-				width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none;
-				border: 0; border-radius: 0; box-shadow: none;
-				display: flex; flex-direction: column; overflow-y: auto;
-				background: #fff;
-			}
-			#zj-wa-root .zj-wa-card[hidden] { display: none !important; }
-			#zj-wa-root .zj-wa-head { padding: 20px 70px 18px 20px; flex: 0 0 auto; }
-			#zj-wa-root .zj-wa-logo { width: 40px; height: 40px; flex-basis: 40px; font-size: 18px; }
-			#zj-wa-root .zj-wa-head strong { font-size: 16px; }
-			#zj-wa-root .zj-wa-head span { font-size: 12.5px; }
-			#zj-wa-root .zj-wa-close { top: 16px; right: 14px; width: 44px; height: 44px; font-size: 28px; background: rgba(255, 255, 255, .22); }
-			#zj-wa-root .zj-wa-body { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; padding: 28px 22px 34px; }
-			#zj-wa-root .zj-wa-title { font-size: 22px; line-height: 1.3; margin-bottom: 10px; }
-			#zj-wa-root .zj-wa-text { font-size: 15px; line-height: 1.65; margin-bottom: 22px; }
-			#zj-wa-root .zj-wa-cta { min-height: 54px; font-size: 16px; border-radius: 14px; }
-			#zj-wa-root .zj-wa-cta svg { width: 22px; height: 22px; }
-			#zj-wa-root .zj-wa-note { font-size: 12px; margin-top: 12px; }
-			#zj-wa-root.is-open .zj-wa-fab { display: none !important; }
+		/* Full-page dialog on every screen size (mobile and desktop) */
+		html.zj-wa-lock, html.zj-wa-lock body { overflow: hidden !important; }
+		html.zj-wa-lock #crisp-chatbox, html.zj-wa-lock .crisp-client, html.zj-wa-lock #crisp-chatbox * { display: none !important; }
+		#zj-wa-root .zj-wa-card {
+			position: fixed; inset: 0; right: 0; left: 0; top: 0; bottom: 0;
+			width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none;
+			border: 0; border-radius: 0; box-shadow: none;
+			display: flex; flex-direction: column; overflow-y: auto;
+			background: #fff;
+		}
+		#zj-wa-root .zj-wa-card[hidden] { display: none !important; }
+		#zj-wa-root .zj-wa-head { padding: 20px 70px 18px 20px; flex: 0 0 auto; }
+		#zj-wa-root .zj-wa-logo { width: 40px; height: 40px; flex-basis: 40px; font-size: 18px; }
+		#zj-wa-root .zj-wa-head strong { font-size: 16px; }
+		#zj-wa-root .zj-wa-head span { font-size: 12.5px; }
+		#zj-wa-root .zj-wa-close { top: 16px; right: 14px; width: 44px; height: 44px; font-size: 28px; background: rgba(255, 255, 255, .22); }
+		#zj-wa-root .zj-wa-body { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; padding: 28px 22px 34px; }
+		#zj-wa-root .zj-wa-title { font-size: 22px; line-height: 1.3; margin-bottom: 10px; }
+		#zj-wa-root .zj-wa-text { font-size: 15px; line-height: 1.65; margin-bottom: 22px; }
+		#zj-wa-root .zj-wa-cta { min-height: 54px; font-size: 16px; border-radius: 14px; }
+		#zj-wa-root .zj-wa-cta svg { width: 22px; height: 22px; }
+		#zj-wa-root .zj-wa-note { font-size: 12px; margin-top: 12px; }
+		#zj-wa-root.is-open .zj-wa-fab { display: none !important; }
+		@media (min-width: 768px) {
+			#zj-wa-root .zj-wa-head { padding: 24px 84px 22px 34px; }
+			#zj-wa-root .zj-wa-logo { width: 46px; height: 46px; flex-basis: 46px; font-size: 21px; }
+			#zj-wa-root .zj-wa-head strong { font-size: 19px; }
+			#zj-wa-root .zj-wa-head span { font-size: 13.5px; }
+			#zj-wa-root .zj-wa-close { top: 20px; right: 24px; width: 46px; height: 46px; font-size: 28px; }
+			#zj-wa-root .zj-wa-body { align-items: center; padding: 40px 24px 48px; }
+			#zj-wa-root .zj-wa-title { width: 100%; max-width: 620px; font-size: 32px; line-height: 1.25; margin-bottom: 12px; text-align: left; }
+			#zj-wa-root .zj-wa-text { width: 100%; max-width: 620px; font-size: 17px; line-height: 1.65; margin-bottom: 26px; text-align: left; }
+			#zj-wa-root .zj-wa-cta { width: 100%; max-width: 620px; min-height: 58px; font-size: 17px; border-radius: 14px; }
+			#zj-wa-root .zj-wa-cta svg { width: 23px; height: 23px; }
+			#zj-wa-root .zj-wa-note { font-size: 13px; margin-top: 14px; }
 		}
 		@media (prefers-reduced-motion: reduce) {
 			#zj-wa-root .zj-wa-card, #zj-wa-root .zj-wa-fab { transition: none; }
