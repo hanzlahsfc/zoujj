@@ -153,12 +153,20 @@ export default async function AdminHome() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <h1 className="text-xl font-semibold">Admin overview</h1>
-        <Link
-          href="/admin/users/new"
-          className="inline-flex min-h-10 items-center rounded-lg bg-[#440D10] hover:bg-[#5a1419] px-4 text-xs font-semibold text-white transition-colors"
-        >
-          + Create Managed Profile
-        </Link>
+        <div className="flex items-center gap-2 flex-wrap">
+          <Link
+            href="/admin/reports"
+            className="inline-flex min-h-10 items-center rounded-lg border border-[#440D10]/30 bg-white hover:bg-[#440D10]/5 px-4 text-xs font-semibold text-[#440D10] transition-colors"
+          >
+            Reports &amp; Export
+          </Link>
+          <Link
+            href="/admin/users/new"
+            className="inline-flex min-h-10 items-center rounded-lg bg-[#440D10] hover:bg-[#5a1419] px-4 text-xs font-semibold text-white transition-colors"
+          >
+            + Create Managed Profile
+          </Link>
+        </div>
       </div>
 
       {attention.length === 0 ? (
