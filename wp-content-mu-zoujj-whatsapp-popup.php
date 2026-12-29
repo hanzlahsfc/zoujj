@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Zoujj WhatsApp Popup
- * Description: Polite delayed WhatsApp chat card + floating button for the official number, plus a contrast/readability fix for the homepage "Trusted By Thousands" section. No auto-redirect, dismissible, appears 3.5s after page load as a full-page dialog on mobile and desktop; stays closed for the rest of the tab session after an explicit close (a new tab/session shows it again).
- * Version: 1.4.0
+ * Description: Polite delayed WhatsApp chat card + floating button for the official number, plus a contrast/readability fix for the homepage "Trusted By Thousands" section. No auto-redirect, dismissible, appears 3.5s after page load as a branded full-page dialog on mobile and desktop; stays closed for the rest of the tab session after an explicit close (a new tab/session shows it again).
+ * Version: 1.5.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -43,7 +43,7 @@ function zoujj_wa_popup_render() {
 		#zj-wa-root .zj-wa-head { display: flex; align-items: center; gap: 10px; padding: 14px 40px 12px 16px; background: linear-gradient(135deg, #4b0f16, #7a1c2b); color: #fff; position: relative; }
 		#zj-wa-root .zj-wa-logo { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: #e6c488; color: #4b0f16; font-weight: 800; font-size: 16px; flex: 0 0 34px; }
 		#zj-wa-root .zj-wa-head strong { display: block; font-size: 14px; line-height: 1.25; }
-		#zj-wa-root .zj-wa-head span { display: block; font-size: 11.5px; opacity: .85; margin-top: 1px; }
+		#zj-wa-root .zj-wa-head div span { display: block; font-size: 11.5px; opacity: .85; margin-top: 1px; }
 		#zj-wa-root .zj-wa-close {
 			position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border: 0; border-radius: 50%;
 			background: rgba(255, 255, 255, .14); color: #fff; font-size: 20px; line-height: 1; cursor: pointer;
@@ -61,6 +61,7 @@ function zoujj_wa_popup_render() {
 		#zj-wa-root .zj-wa-cta:hover { background: #1fb857; color: #fff; }
 		#zj-wa-root .zj-wa-cta svg { width: 19px; height: 19px; fill: currentColor; }
 		#zj-wa-root .zj-wa-note { margin: 8px 0 0; text-align: center; font-size: 10.5px; color: #9b8f89; }
+		#zj-wa-root .zj-wa-kicker, #zj-wa-root .zj-wa-urdu, #zj-wa-root .zj-wa-art, #zj-wa-root .zj-wa-perks { display: none; }
 
 		@media (max-width: 480px) {
 			#zj-wa-root { right: 12px; bottom: 14px; }
@@ -80,27 +81,66 @@ function zoujj_wa_popup_render() {
 		#zj-wa-root .zj-wa-head { padding: 20px 70px 18px 20px; flex: 0 0 auto; }
 		#zj-wa-root .zj-wa-logo { width: 40px; height: 40px; flex-basis: 40px; font-size: 18px; }
 		#zj-wa-root .zj-wa-head strong { font-size: 16px; }
-		#zj-wa-root .zj-wa-head span { font-size: 12.5px; }
+		#zj-wa-root .zj-wa-head div span { font-size: 12.5px; }
 		#zj-wa-root .zj-wa-close { top: 16px; right: 14px; width: 44px; height: 44px; font-size: 28px; background: rgba(255, 255, 255, .22); }
 		#zj-wa-root .zj-wa-body { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; padding: 28px 22px 34px; }
 		#zj-wa-root .zj-wa-title { font-size: 22px; line-height: 1.3; margin-bottom: 10px; }
 		#zj-wa-root .zj-wa-text { font-size: 15px; line-height: 1.65; margin-bottom: 22px; }
-		#zj-wa-root .zj-wa-cta { min-height: 54px; font-size: 16px; border-radius: 14px; }
-		#zj-wa-root .zj-wa-cta svg { width: 22px; height: 22px; }
+		#zj-wa-root .zj-wa-cta { min-height: 58px; font-size: 17px; border-radius: 14px; }
+		#zj-wa-root .zj-wa-cta svg { width: 24px; height: 24px; }
 		#zj-wa-root .zj-wa-note { font-size: 12px; margin-top: 12px; }
 		#zj-wa-root.is-open .zj-wa-fab { display: none !important; }
 		@media (min-width: 768px) {
-			#zj-wa-root .zj-wa-head { padding: 24px 84px 22px 34px; }
-			#zj-wa-root .zj-wa-logo { width: 46px; height: 46px; flex-basis: 46px; font-size: 21px; }
-			#zj-wa-root .zj-wa-head strong { font-size: 19px; }
-			#zj-wa-root .zj-wa-head span { font-size: 13.5px; }
-			#zj-wa-root .zj-wa-close { top: 20px; right: 24px; width: 46px; height: 46px; font-size: 28px; }
-			#zj-wa-root .zj-wa-body { align-items: center; padding: 40px 24px 48px; }
-			#zj-wa-root .zj-wa-title { width: 100%; max-width: 620px; font-size: 32px; line-height: 1.25; margin-bottom: 12px; text-align: left; }
-			#zj-wa-root .zj-wa-text { width: 100%; max-width: 620px; font-size: 17px; line-height: 1.65; margin-bottom: 26px; text-align: left; }
-			#zj-wa-root .zj-wa-cta { width: 100%; max-width: 620px; min-height: 58px; font-size: 17px; border-radius: 14px; }
-			#zj-wa-root .zj-wa-cta svg { width: 23px; height: 23px; }
-			#zj-wa-root .zj-wa-note { font-size: 13px; margin-top: 14px; }
+			#zj-wa-root .zj-wa-card {
+				background:
+					radial-gradient(circle at 78% 38%, rgba(230, 196, 136, .20), transparent 44%),
+					radial-gradient(circle at 12% 88%, rgba(180, 45, 60, .30), transparent 48%),
+					linear-gradient(135deg, #23060a 0%, #4b0f16 55%, #1c0508 100%);
+				color: #fff;
+			}
+			#zj-wa-root .zj-wa-head {
+				padding: 14px max(36px, calc((100vw - 1160px) / 2));
+				background: linear-gradient(180deg, rgba(15, 3, 6, .62), rgba(15, 3, 6, .18));
+				border-bottom: 1px solid rgba(230, 196, 136, .22);
+			}
+			#zj-wa-root .zj-wa-logo { width: 42px; height: 42px; flex-basis: 42px; font-size: 20px; box-shadow: 0 0 0 3px rgba(230, 196, 136, .16); }
+			#zj-wa-root .zj-wa-head strong { font-family: Georgia, "Times New Roman", serif; font-size: 19px; letter-spacing: .02em; }
+			#zj-wa-root .zj-wa-head div span { font-size: 12px; color: #e6c488; opacity: .95; }
+			#zj-wa-root .zj-wa-close { top: 16px; right: max(36px, calc((100vw - 1160px) / 2)); width: 40px; height: 40px; font-size: 24px; background: rgba(0, 0, 0, .28); border: 1px solid rgba(230, 196, 136, .38); }
+			#zj-wa-root .zj-wa-close:hover { background: rgba(230, 196, 136, .18); }
+			#zj-wa-root .zj-wa-body {
+				flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+				align-items: center; gap: clamp(24px, 4vw, 56px);
+				width: 100%; max-width: 1160px; margin: 0 auto; padding: 20px 36px 24px;
+			}
+			#zj-wa-root .zj-wa-copy { max-width: 580px; }
+			#zj-wa-root .zj-wa-kicker { display: block; margin: 0 0 7px; color: #e6c488; font-family: Georgia, "Times New Roman", serif; font-size: 12px; font-style: italic; letter-spacing: .22em; text-transform: uppercase; }
+			#zj-wa-root .zj-wa-title { margin: 0 0 10px; color: #fff; font-family: Georgia, "Times New Roman", serif; font-size: clamp(30px, 3.1vw, 44px); font-weight: 400; line-height: 1.06; letter-spacing: .2px; text-align: left; }
+			#zj-wa-root .zj-wa-urdu { display: block; margin: 0 0 12px; text-align: right; font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Noto Naskh Arabic", Tahoma, Georgia, serif; }
+			#zj-wa-root .zj-wa-urdu-lead { margin: 0 0 0; color: #e6c488; font-size: clamp(23px, 2.2vw, 30px); line-height: 1.65; font-weight: 700; }
+			#zj-wa-root .zj-wa-urdu-lines { margin: 0; color: rgba(255, 255, 255, .88); font-size: clamp(14px, 1.35vw, 18px); line-height: 1.75; font-weight: 500; }
+			#zj-wa-root .zj-wa-text { margin: 0 0 16px; color: rgba(255, 255, 255, .78); font-size: 15.5px; line-height: 1.6; text-align: left; }
+			#zj-wa-root .zj-wa-cta {
+				width: 100%; max-width: 440px; min-height: 62px; border-radius: 14px; padding: 0 24px;
+				background: linear-gradient(135deg, #e9c98f 0%, #c9974b 100%); color: #3b0b12;
+				font-size: 17.5px; font-weight: 800; letter-spacing: .01em; gap: 10px;
+				box-shadow: 0 14px 34px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .35);
+			}
+			#zj-wa-root .zj-wa-cta:hover { background: linear-gradient(135deg, #f3d8a5 0%, #d8a85d 100%); color: #2a070c; }
+			#zj-wa-root .zj-wa-cta svg { width: 24px; height: 24px; }
+			#zj-wa-root .zj-wa-note { margin: 8px 0 0; text-align: left; font-size: 12px; color: rgba(255, 255, 255, .45); }
+			#zj-wa-root .zj-wa-art { display: flex; align-items: center; justify-content: center; gap: 18px; position: relative; }
+			#zj-wa-root .zj-wa-art::before { content: ""; position: absolute; inset: 10% 8%; border-radius: 50%; background: radial-gradient(circle, rgba(230, 196, 136, .28), transparent 68%); filter: blur(22px); pointer-events: none; }
+			#zj-wa-root .zj-wa-arch { position: relative; width: clamp(135px, 13.5vw, 185px); aspect-ratio: 3 / 4.3; border-radius: 999px 999px 22px 22px; overflow: hidden; border: 2px solid rgba(230, 196, 136, .75); box-shadow: 0 26px 50px rgba(0, 0, 0, .45), 0 0 0 7px rgba(230, 196, 136, .08); flex: none; }
+			#zj-wa-root .zj-wa-arch img { width: 100%; height: 100%; object-fit: cover; display: block; }
+			#zj-wa-root .zj-wa-arch-2 { transform: translateY(22px); width: clamp(118px, 11.5vw, 162px); }
+			#zj-wa-root .zj-wa-perks {
+				display: flex; align-items: center; justify-content: center; gap: clamp(20px, 4vw, 64px); flex-wrap: wrap;
+				padding: 10px 36px; background: rgba(18, 4, 8, .62); border-top: 1px solid rgba(230, 196, 136, .2);
+				color: rgba(255, 255, 255, .88); font-size: 12px; font-weight: 600;
+			}
+			#zj-wa-root .zj-wa-perks span { display: inline-flex; align-items: center; gap: 10px; }
+			#zj-wa-root .zj-wa-perks i { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, #e9c98f, #c9974b); color: #3b0b12; font-style: normal; font-weight: 900; font-size: 12px; flex: none; }
 		}
 		@media (prefers-reduced-motion: reduce) {
 			#zj-wa-root .zj-wa-card, #zj-wa-root .zj-wa-fab { transition: none; }
@@ -148,13 +188,30 @@ function zoujj_wa_popup_render() {
 				<button type="button" class="zj-wa-close" id="zj-wa-close" aria-label="Close WhatsApp popup">&times;</button>
 			</div>
 			<div class="zj-wa-body">
-				<p class="zj-wa-title">Need help finding your perfect life partner?</p>
-				<p class="zj-wa-text">Message our team on WhatsApp for guidance on packages, profiles and the next step.</p>
-				<a class="zj-wa-cta" href="<?php echo esc_url( $wa ); ?>" target="_blank" rel="noopener noreferrer">
-					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm5.82 14.01c-.25.7-1.43 1.34-1.99 1.42-.51.08-1.15.11-1.85-.11-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.85 2.06.92 2.21.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.44.53-.15.15-.3.31-.13.61.17.3.76 1.26 1.63 2.04 1.12 1 2.06 1.31 2.36 1.46.3.15.47.13.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.23.57.35.07.13.07.73-.18 1.43Z"/></svg>
-					Chat on WhatsApp
-				</a>
-				<p class="zj-wa-note">No spam. We usually reply within a few hours.</p>
+				<div class="zj-wa-copy">
+					<p class="zj-wa-kicker">Zoujj (Matchmaking)</p>
+					<p class="zj-wa-title">Need help finding your perfect life partner?</p>
+					<div class="zj-wa-urdu" dir="rtl" lang="ur">
+						<p class="zj-wa-urdu-lead">ہم رشتوں کو ملاتے ہیں</p>
+						<p class="zj-wa-urdu-lines">دیکھتے سوچتے مت رہیں، ZOUJJ کے ساتھ آئیں،<br />بروقت فیصلہ کریں اور اپنا شریک حیات پائیں۔</p>
+					</div>
+					<p class="zj-wa-text">Message our team on WhatsApp for guidance on packages, profiles and the next step.</p>
+					<a class="zj-wa-cta" href="<?php echo esc_url( $wa ); ?>" target="_blank" rel="noopener noreferrer">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm5.82 14.01c-.25.7-1.43 1.34-1.99 1.42-.51.08-1.15.11-1.85-.11-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.85 2.06.92 2.21.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.44.53-.15.15-.3.31-.13.61.17.3.76 1.26 1.63 2.04 1.12 1 2.06 1.31 2.36 1.46.3.15.47.13.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.23.57.35.07.13.07.73-.18 1.43Z"/></svg>
+						Chat on WhatsApp
+					</a>
+					<p class="zj-wa-note">No spam. We usually reply within a few hours.</p>
+				</div>
+				<div class="zj-wa-art" aria-hidden="true">
+					<div class="zj-wa-arch zj-wa-arch-1"><img src="https://zoujj.com/wp-content/uploads/2026/07/Hero-Section-Image-1-768x1153.jpeg" alt="" loading="lazy" /></div>
+					<div class="zj-wa-arch zj-wa-arch-2"><img src="https://zoujj.com/wp-content/uploads/2026/07/Hero-Section-Image-2-768x960.jpeg" alt="" loading="lazy" /></div>
+				</div>
+			</div>
+			<div class="zj-wa-perks" aria-hidden="true">
+				<span><i>✓</i>Trusted Matrimonial Platform</span>
+				<span><i>✓</i>Genuine Marriage Seekers</span>
+				<span><i>✓</i>Safe &amp; Secure Matchmaking</span>
+				<span><i>✓</i>Compatible Partner Discovery</span>
 			</div>
 		</div>
 		<a class="zj-wa-fab" id="zj-wa-fab" href="<?php echo esc_url( $wa ); ?>" target="_blank" rel="noopener noreferrer" aria-label="Chat with Zoujj on WhatsApp">
