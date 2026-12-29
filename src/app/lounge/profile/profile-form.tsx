@@ -224,6 +224,7 @@ function ProfileView({ values, photos, onEdit, locked = false, partnerPrefs = []
     {
       title: "Personal",
       rows: [
+        ["Profile code", values.profile_code || ""],
         ["Relationship", values.relationship || ""],
         ["Gender", genderLabel(values.gender)],
         ["Marital Status", displayMarital(values.marital_status)],

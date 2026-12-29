@@ -140,12 +140,21 @@ body {
   padding: 0 2mm;
 }
 .navy-profile-sheet .ngp-prof {
-  margin: 0 0 3mm;
+  margin: 0 0 1.6mm;
   text-align: center;
   color: #7a5a2e;
   font-size: 3.8mm;
   line-height: 1.35;
   font-weight: 600;
+}
+.navy-profile-sheet .ngp-code {
+  margin: 0 0 2.4mm;
+  text-align: center;
+  color: #7a1c2b;
+  font-size: 3.5mm;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: 0.35mm;
 }
 .navy-profile-sheet .ngp-details { list-style: none; margin: 0.5mm 0 0; padding: 0; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0; }
 .navy-profile-sheet .ngp-detail-row {

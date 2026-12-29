@@ -57,6 +57,7 @@ export type NavyGoldProfileProps = {
   family: SectionRow[];
   requirements?: string | null;
   about?: string | null;
+  profileCode?: string | null;
 };
 
 /**
@@ -73,6 +74,7 @@ export default function NavyGoldProfile({
   family,
   requirements,
   about,
+  profileCode,
 }: NavyGoldProfileProps) {
   const detailRows = details.filter((d) => d.value);
   const aboutText = (about || "").trim();
@@ -97,6 +99,7 @@ export default function NavyGoldProfile({
             <h1 className="ngp-name">{name}</h1>
             <div className="ngp-divider"><span /></div>
             {profession && <p className="ngp-prof">{profession}</p>}
+            {profileCode && <p className="ngp-code">Profile Code: {profileCode}</p>}
             <ul className="ngp-details">
               {detailRows.map((row) => (
                 <li key={row.label} className="ngp-detail-row">

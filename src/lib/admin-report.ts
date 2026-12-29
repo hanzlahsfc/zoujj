@@ -5,6 +5,7 @@ import { PACKAGE_TIER_SHORT, type PackageTier } from "@/lib/payments";
 
 export type ReportProfile = {
   id: string;
+  profile_code: string | null;
   full_name: string | null;
   gender: "male" | "female" | null;
   date_of_birth: string | null;
@@ -119,7 +120,7 @@ export async function loadAdminReport(supabase: SupabaseClient): Promise<AdminRe
     supabase
       .from("profiles")
       .select(
-        "id, full_name, gender, date_of_birth, city, area, current_city_abroad, home_city, marital_status, religion, sect, caste, education, profession, monthly_income, package_tier, is_admin_managed, status, role, is_complete, is_visible, mobile, email, created_at, event_id, relationship, marriage_timeline, children_details, children_count, height_cm, complexion, country, province, house, house_size, house_years, city_years, brothers, sisters, brothers_married, sisters_married, father_occupation, mother_occupation, father_birth_city, mother_birth_city, disability, disability_details, comments, bio",
+        "id, profile_code, full_name, gender, date_of_birth, city, area, current_city_abroad, home_city, marital_status, religion, sect, caste, education, profession, monthly_income, package_tier, is_admin_managed, status, role, is_complete, is_visible, mobile, email, created_at, event_id, relationship, marriage_timeline, children_details, children_count, height_cm, complexion, country, province, house, house_size, house_years, city_years, brothers, sisters, brothers_married, sisters_married, father_occupation, mother_occupation, father_birth_city, mother_birth_city, disability, disability_details, comments, bio",
       )
       .eq("role", "member")
       .order("created_at", { ascending: false })
@@ -250,7 +251,7 @@ function csvCell(value: unknown) {
 
 export function profileTable(report: AdminReport): { headers: string[]; rows: unknown[][] } {
   const headers = [
-    "Profile ID", "Name", "Gender", "Age", "DOB", "Relationship", "Marital Status", "Marriage Timeline",
+    "Profile ID", "Profile Code", "Name", "Gender", "Age", "DOB", "Relationship", "Marital Status", "Marriage Timeline",
     "Children Details", "Children Count", "Height", "Complexion", "Disability", "Disability Details",
     "Religion", "Sect", "Caste", "Education", "Profession", "Monthly Income", "Country", "Province",
     "City", "Area", "Home City", "Current City (Abroad)", "House", "House Size", "Years at Address",
@@ -264,7 +265,7 @@ export function profileTable(report: AdminReport): { headers: string[]; rows: un
     const st = report.statsByProfile.get(p.id);
     const split = splitProfileComments(p.comments || p.bio || "");
     return [
-      p.id, profileName(p), p.gender ?? "", ageFrom(p.date_of_birth) ?? "", p.date_of_birth ?? "",
+      p.id, p.profile_code ?? "", profileName(p), p.gender ?? "", ageFrom(p.date_of_birth) ?? "", p.date_of_birth ?? "",
       p.relationship ?? "", displayMarital(p.marital_status), p.marriage_timeline ?? "",
       p.children_details ?? "", p.children_count ?? "", formatHeightCm(p.height_cm) || p.height_cm || "",
       p.complexion ?? "", p.disability ?? "", p.disability_details ?? "",

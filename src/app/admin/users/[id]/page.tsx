@@ -39,6 +39,14 @@ type Detail = {
   profile: Record<string, string | number | boolean | null | AdminStaff>;
 };
 
+type ProfileCodeLog = {
+  id: number;
+  profile_code: string;
+  event: string;
+  actor_name: string | null;
+  created_at: string;
+};
+
 type Req = {
   id: string;
   sender_id: string;
@@ -81,6 +89,7 @@ export default async function AdminUser({ params }: PageProps<"/admin/users/[id]
     { data: shortlistRows },
     { data: sameTierPool },
     { data: allCandidatePool },
+    { data: codeLogs },
   ] = await Promise.all([
     supabase.rpc("admin_user_detail", { p_id: id }),
     supabase.from("profile_photos").select("id, url, is_primary, moderation").eq("user_id", id).order("sort_order"),
@@ -89,6 +98,7 @@ export default async function AdminUser({ params }: PageProps<"/admin/users/[id]
     supabase.rpc("admin_list_shortlist", { p_managed_user: id }),
     supabase.rpc("admin_candidate_pool", { p_for_user: id, p_same_tier_only: true, p_limit: 150 }),
     supabase.rpc("admin_candidate_pool", { p_for_user: id, p_same_tier_only: false, p_limit: 200 }),
+    supabase.rpc("admin_profile_code_logs", { p_profile: id }),
   ]);
   if (error) throw new Error(`Failed to load admin member detail: ${error.message}`);
   const d = (data as Detail[] | null)?.[0];
@@ -147,6 +157,7 @@ export default async function AdminUser({ params }: PageProps<"/admin/users/[id]
 
   const fields = [
     "full_name",
+    "profile_code",
     "gender",
     "date_of_birth",
     "city",
@@ -198,6 +209,11 @@ export default async function AdminUser({ params }: PageProps<"/admin/users/[id]
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-xl font-semibold">{(p.full_name as string) || "-"}</h1>
+            {p.profile_code && (
+              <span className="text-xs font-mono font-bold rounded-full border border-[#440D10]/25 bg-[#440D10]/[0.06] text-[#440D10] px-2.5 py-0.5">
+                {String(p.profile_code)}
+              </span>
+            )}
             <span className="text-xs font-semibold rounded-full bg-[#440D10]/10 text-[#440D10] px-2.5 py-0.5">
               {PACKAGE_TIER_LABELS[packageTier]}
             </span>
@@ -294,6 +310,38 @@ export default async function AdminUser({ params }: PageProps<"/admin/users/[id]
             </div>
             {(p.comments || p.bio) && (
               <p className="mt-4 text-sm text-neutral-600 whitespace-pre-line">{String(p.comments || p.bio)}</p>
+            )}
+          </section>
+
+          <section className="bg-white border border-neutral-200 rounded-2xl p-6 shadow-sm">
+            <h2 className="font-semibold text-sm">Profile code log</h2>
+            <SectionHelp
+              en="Every code assignment and PDF download for this profile."
+              ur="اس پروفائل کے کوڈ اور PDF ڈاؤن لوڈ کا ریکارڈ۔"
+            />
+            {((codeLogs ?? []) as ProfileCodeLog[]).length > 0 ? (
+              <ul className="mt-3 divide-y divide-neutral-100 text-xs">
+                {((codeLogs ?? []) as ProfileCodeLog[]).map((entry) => (
+                  <li key={entry.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                    <span className="flex items-center gap-2">
+                      <span className="font-mono font-bold text-[#440D10]">{entry.profile_code}</span>
+                      <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-700">
+                        {entry.event === "pdf_downloaded"
+                          ? "PDF downloaded"
+                          : entry.event === "code_assigned"
+                            ? "Code assigned"
+                            : entry.event}
+                      </span>
+                      <span className="text-neutral-500">{entry.actor_name || "System"}</span>
+                    </span>
+                    <span className="text-neutral-400">
+                      {entry.created_at ? new Date(entry.created_at).toLocaleString("en-PK") : "-"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-xs text-neutral-400">No log entries yet.</p>
             )}
           </section>
 

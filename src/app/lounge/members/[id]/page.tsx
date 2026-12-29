@@ -67,6 +67,7 @@ type Detail = {
   comments: string | null;
   bio: string | null;
   partner_preferences?: unknown;
+  profile_code?: string | null;
   photo_keys: string[];
   photo_privacy: string | null;
   connected: boolean;
@@ -196,6 +197,7 @@ export default async function MemberPage({ params }: PageProps<"/lounge/members/
     {
       title: "Personal",
       items: [
+        ["Profile code", m.profile_code ?? null],
         ["Age", m.age],
         ["Marital status", maritalLabel],
         ["Marriage timeline", m.marriage_timeline],
@@ -233,6 +235,7 @@ export default async function MemberPage({ params }: PageProps<"/lounge/members/
     },
   ];
   const chips = [
+    m.profile_code || null,
     m.age ? `${m.age} yrs` : null,
     m.city,
     maritalLabel,
@@ -294,7 +297,9 @@ export default async function MemberPage({ params }: PageProps<"/lounge/members/
           <Link href="/lounge/members" className="inline-flex items-center gap-1 text-[13px] font-medium text-neutral-500 hover:text-[#440D10] transition-colors">
             ← {viewerIsAdminManaged ? "Back to shortlist" : "Back to members"}
           </Link>
-          {profile?.role === "admin" && <ProfilePdfExport name={m.display_name} />}
+          {profile?.role === "admin" && (
+            <ProfilePdfExport name={m.display_name} profileId={m.id} profileCode={m.profile_code} />
+          )}
         </div>
 
         <div className="profile-page-grid grid md:grid-cols-[320px_1fr] gap-5 items-start print:grid-cols-[175px_1fr] print:gap-4">
@@ -554,6 +559,7 @@ export default async function MemberPage({ params }: PageProps<"/lounge/members/
           family={navyFamily}
           requirements={requirementsCardText}
           about={aboutText}
+          profileCode={m.profile_code}
         />
       )}
       {m.request_id && m.request_status === "accepted" && <QAFloatingButton connectionId={m.request_id} />}

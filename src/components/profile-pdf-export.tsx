@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { logProfilePdfDownload } from "@/app/admin/profile-code";
 
 type TemplateId = "classic" | "navy";
 
@@ -8,8 +9,17 @@ type TemplateId = "classic" | "navy";
  * Admin-only PDF export controls: pick a profile template, then open the
  * browser print dialog. "Navy Gold" prints the separate card sheet rendered on
  * the member page; "Classic" prints the normal profile page.
+ * The downloaded file is named with the profile code (e.g. LHR-B23-90435).
  */
-export default function ProfilePdfExport({ name }: { name?: string }) {
+export default function ProfilePdfExport({
+  name,
+  profileId,
+  profileCode,
+}: {
+  name?: string;
+  profileId?: string;
+  profileCode?: string | null;
+}) {
   const [template, setTemplate] = useState<TemplateId>("classic");
   const [busy, setBusy] = useState(false);
   const cleanupRef = useRef<(() => void) | null>(null);
@@ -31,7 +41,11 @@ export default function ProfilePdfExport({ name }: { name?: string }) {
     if (busy) return;
     setBusy(true);
     const prevTitle = document.title;
-    if (name) document.title = `${name} - Zoujj Profile`;
+    if (profileCode) document.title = profileCode;
+    else if (name) document.title = `${name} - Zoujj Profile`;
+    if (profileId && profileCode) {
+      void logProfilePdfDownload(profileId, profileCode).catch(() => {});
+    }
     document.body.classList.toggle("profile-template-navy", template === "navy");
     const cleanup = () => {
       document.body.classList.remove("profile-template-navy");
