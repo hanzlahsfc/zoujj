@@ -1,0 +1,7 @@
+{
+  "hosting": {
+    "source": ".",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "supabase/**", "public/eggs/**"],
+    "frameworksBackend": { "region": "us-central1" }
+  }
+}

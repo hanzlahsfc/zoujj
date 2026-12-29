@@ -1,0 +1,579 @@
+@font-face {
+  font-family: Bodoni Moda;
+  src: url(/packages-bodoni.ttf) format("truetype");
+  font-weight: 500;
+  font-display: swap;
+}
+
+.zj-pricing-catalog {
+  --wine: #440d10;
+  --gold: #c89546;
+  --display: "Bodoni Moda", Georgia, serif;
+  color: #302a29;
+  background: #fff;
+  font-size: 0.92rem;
+}
+
+.zj-pricing-catalog :is(h1, h2, h3, h4) {
+  font-family: var(--display);
+  font-weight: 500;
+  line-height: 1.18;
+}
+
+.zj-pricing-catalog h2 {
+  font-size: clamp(1.45rem, 2.2vw, 28px);
+  font-weight: 700;
+}
+
+.zj-pricing-catalog h3 {
+  font-size: clamp(1.1rem, 1.6vw, 1.35rem);
+}
+
+/* Keep existing header untouched */
+.zj-pricing-nav {
+  max-width: 1400px;
+  color: var(--wine);
+  justify-content: space-between;
+  align-items: center;
+  margin: auto;
+  padding: 10px 4%;
+  font-weight: 600;
+  display: flex;
+}
+
+.zj-pricing-nav nav {
+  align-items: center;
+  gap: clamp(12px, 3vw, 26px);
+  display: flex;
+}
+
+.zj-pricing-action {
+  background: var(--wine);
+  color: #fff;
+  border-radius: 8px;
+  padding: 10px 20px;
+  display: inline-block;
+}
+
+.zj-pricing-catalog a:hover {
+  text-decoration: underline;
+}
+
+.zj-pricing-catalog :focus-visible {
+  outline-offset: 3px;
+  outline: 3px solid #a96925;
+}
+
+/* Compacted page sections */
+.zj-pricing-bannerWrap {
+  background: #e2e2e2;
+  padding: clamp(16px, 2.5vw, 32px) 4%;
+}
+
+.zj-pricing-banner {
+  color: #fff;
+  background: linear-gradient(110deg, #440d10d9, #0000 85%), url(/packages-hero.webp) 50% / cover;
+  border-radius: clamp(18px, 3vw, 36px);
+  max-width: 1040px;
+  margin: auto;
+  padding: clamp(32px, 4.5vw, 60px) clamp(20px, 3vw, 36px);
+}
+
+.zj-pricing-banner h1 {
+  margin-bottom: 10px;
+  font-size: clamp(1.75rem, 2.8vw, 34px);
+  font-weight: 700;
+}
+
+.zj-pricing-pricing {
+  background: linear-gradient(#ffffffeb, #ffffffeb), url(/packages-cover.webp) top / cover;
+  padding: clamp(28px, 4vw, 52px) 4%;
+}
+
+.zj-pricing-group {
+  max-width: 1040px;
+  margin: 0 auto 42px;
+}
+
+.zj-pricing-heading {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto 24px;
+}
+
+.zj-pricing-heading > p:last-child {
+  color: #56504d;
+  margin: 8px auto 0;
+  line-height: 1.6;
+  font-size: 0.92rem;
+}
+
+.zj-pricing-eyebrow,
+.zj-pricing-journey > p {
+  color: #a66466;
+  margin-bottom: 4px;
+  font: italic 600 0.9rem Georgia, serif;
+}
+
+.zj-pricing-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 0;
+  display: grid;
+}
+
+.zj-pricing-card,
+.zj-pricing-featured {
+  background: #fff;
+  min-width: 0;
+  padding: clamp(16px, 1.8vw, 22px);
+  position: relative;
+  box-shadow: 0 6px 24px #30231b15;
+  font-size: 0.875rem;
+}
+
+.zj-pricing-card:first-child {
+  border-radius: 22px 0 0 22px;
+}
+
+.zj-pricing-card:last-child {
+  border-radius: 0 22px 22px 0;
+}
+
+/* Popular Choice keeps its badge and a wine outline, but shares the same
+   typography, spacing and colours as the other two managed cards. */
+.zj-pricing-featured {
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: 0 0 0 1px #440d1026, 0 10px 28px #30231b1f;
+  padding-top: clamp(16px, 1.8vw, 22px);
+}
+
+.zj-pricing-badge {
+  color: #211610;
+  white-space: nowrap;
+  background: #deb371;
+  border-radius: 16px;
+  padding: 3px 12px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: inline-block;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.zj-pricing-price {
+  font: 500 clamp(1.15rem, 1.6vw, 1.55rem) / 1.2 var(--display);
+  color: #946522;
+  margin: 10px 0;
+}
+
+.zj-pricing-price small {
+  color: #67584e;
+  margin-top: 2px;
+  font: 0.78rem / 1.4 Georgia, serif;
+  display: block;
+}
+
+/* Advance / remaining breakdown — identical in all three managed cards */
+.zj-pricing-terms {
+  margin-top: 2px;
+  border-top: 1px solid rgba(68, 13, 16, 0.1);
+}
+
+.zj-pricing-term {
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(68, 13, 16, 0.1);
+}
+
+.zj-pricing-term:last-child {
+  border-bottom: 0;
+}
+
+.zj-pricing-term > p {
+  margin: 0;
+}
+
+.zj-pricing-term > .zj-pricing-termLabel {
+  color: #56504d;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.zj-pricing-term > .zj-pricing-termNote {
+  color: #6b625e;
+  margin-top: 3px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.zj-pricing-term > .zj-pricing-termValue {
+  color: var(--wine);
+  margin-top: 6px;
+  font-family: var(--display);
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Single CTA style for the managed cards. Class-scoped so the old unlayered
+   `.zj-pricing-grid a` rule can no longer force rose/Bodoni/44px/full width
+   over the card styling (Tailwind v4 utilities live in @layer utilities). */
+.zj-pricing-grid a.zj-pricing-choose {
+  color: #fff;
+  background: var(--wine);
+  border-radius: 999px;
+  width: fit-content;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 0;
+  margin: 12px 0 2px;
+  padding: 6px 18px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s, transform 0.15s;
+}
+
+.zj-pricing-grid a.zj-pricing-choose:hover {
+  color: #fff;
+  background: #5a1419;
+  text-decoration: none;
+}
+
+.zj-pricing-grid a.zj-pricing-choose:active {
+  transform: scale(0.97);
+}
+
+/* Legacy DIY tier links (Rs. 500 / 1,000 / 2,000 and Rs. 7,000 / 15,000)
+   intentionally keep their original appearance. */
+.zj-pricing-grid a:not(.zj-pricing-choose) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-height: 0;
+  font: 500 12.5px / 1.2 var(--display);
+  background: #a66466;
+  border-radius: 999px;
+  padding: 6px 18px;
+}
+
+.zj-pricing-grid a:not(.zj-pricing-choose):hover {
+  background: var(--wine);
+  color: #fff;
+}
+
+.zj-pricing-card h4,
+.zj-pricing-featured h4 {
+  margin: 14px 0 4px;
+  font-size: 1rem;
+}
+
+.zj-pricing-card ul,
+.zj-pricing-featured ul {
+  margin-top: 12px;
+  list-style: none;
+  padding: 0;
+}
+
+.zj-pricing-card li,
+.zj-pricing-featured li {
+  margin: 0;
+  padding: 8px 0 8px 1.65rem;
+  position: relative;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  border-bottom: 1px solid rgba(68, 13, 16, 0.08);
+}
+
+.zj-pricing-card li:last-child,
+.zj-pricing-featured li:last-child {
+  border-bottom: none;
+}
+
+.zj-pricing-card li:before,
+.zj-pricing-featured li:before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: rgba(68, 13, 16, 0.1);
+  color: var(--wine);
+}
+
+.zj-pricing-grid hr {
+  opacity: 0.25;
+  border: 0;
+  border-top: 1px solid;
+  margin-top: 14px;
+}
+
+.zj-pricing-note,
+.zj-pricing-advisory {
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.zj-pricing-note {
+  margin-top: 10px;
+}
+
+.zj-pricing-advisory {
+  text-align: center;
+  max-width: 620px;
+  margin: auto;
+}
+
+.zj-pricing-rewards {
+  background: #f2efea;
+}
+
+.zj-pricing-split {
+  grid-template-columns: 1fr 1.4fr;
+  gap: 5%;
+  max-width: 1040px;
+  margin: auto;
+  padding: clamp(28px, 4vw, 52px) 4%;
+  display: grid;
+}
+
+.zj-pricing-rewardGrid {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  display: grid;
+}
+
+.zj-pricing-journey {
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(#00010980, #00010988), url(/packages-journey.webp) 50% / cover;
+  padding: clamp(36px, 5vw, 68px) 5%;
+}
+
+.zj-pricing-journey > p {
+  color: #fff;
+}
+
+.zj-pricing-journey a {
+  margin-top: 16px;
+}
+
+.zj-pricing-split details {
+  border-bottom: 1px solid #ded6d1;
+  padding: 10px 0;
+}
+
+.zj-pricing-split summary {
+  color: var(--wine);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.zj-pricing-split details p {
+  margin-top: 8px;
+  line-height: 1.55;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 760px) {
+  .zj-pricing-grid,
+  .zj-pricing-split {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .zj-pricing-grid .zj-pricing-card,
+  .zj-pricing-featured {
+    border-radius: 18px;
+  }
+
+  .zj-pricing-group {
+    margin-bottom: 32px;
+  }
+}
+
+@media (max-width: 900px) {
+  .zj-pricing-wide-link {
+    display: none;
+  }
+}
+
+/* Legal & policies page */
+.zj-legal {
+  background: linear-gradient(#ffffffeb, #ffffffeb), url(/packages-cover.webp) top / cover;
+  padding: 0 0 clamp(34px, 5vw, 60px);
+}
+
+.zj-legal-layout {
+  max-width: 1040px;
+  margin: auto;
+  padding: clamp(28px, 4vw, 48px) 4% 0;
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: clamp(22px, 4vw, 42px);
+  align-items: start;
+}
+
+.zj-legal-nav {
+  position: sticky;
+  top: 96px;
+  background: #fff;
+  border: 1px solid #e7ddda;
+  border-radius: 16px;
+  padding: 16px 14px;
+  box-shadow: 0 6px 24px #30231b10;
+}
+
+.zj-legal-navTitle {
+  color: var(--wine);
+  font-family: var(--display);
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.zj-legal-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.zj-legal-nav li + li {
+  border-top: 1px solid rgba(68, 13, 16, 0.08);
+}
+
+.zj-legal-nav a {
+  display: block;
+  padding: 8px 4px;
+  color: #56504d;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.zj-legal-nav a:hover {
+  color: var(--wine);
+}
+
+.zj-legal-content {
+  background: #fff;
+  border: 1px solid #e7ddda;
+  border-radius: 20px;
+  box-shadow: 0 6px 24px #30231b12;
+  padding: clamp(20px, 3vw, 34px);
+}
+
+.zj-legal-updated {
+  color: #8a7b75;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin: 0 0 10px;
+}
+
+.zj-legal-intro {
+  color: #3d3634;
+  font-size: 0.92rem;
+  line-height: 1.7;
+  margin: 0 0 6px;
+}
+
+.zj-legal-section {
+  scroll-margin-top: 100px;
+  border-top: 1px solid #e7ddda;
+  margin-top: 24px;
+  padding-top: 20px;
+}
+
+.zj-legal-section h2 {
+  color: var(--wine);
+  margin: 0 0 10px;
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+}
+
+.zj-legal-section h3 {
+  color: #2f2523;
+  margin: 14px 0 4px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.zj-legal-section p,
+.zj-legal-section li {
+  color: #4f4644;
+  font-size: 0.88rem;
+  line-height: 1.72;
+}
+
+.zj-legal-section p {
+  margin: 6px 0;
+}
+
+.zj-legal-section ul {
+  margin: 6px 0 8px;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.zj-legal-section li {
+  margin: 4px 0;
+}
+
+.zj-legal-section a {
+  color: var(--wine);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .zj-legal-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .zj-legal-nav {
+    position: static;
+  }
+
+  .zj-legal-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .zj-legal-nav li + li {
+    border-top: 0;
+  }
+
+  .zj-legal-nav a {
+    background: #faf6f4;
+    border: 1px solid #e7ddda;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.78rem;
+  }
+}

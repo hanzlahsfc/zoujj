@@ -1,0 +1,14 @@
+insert into auth.users(id,email) values ('00000000-0000-0000-0000-000000000001','a@x'),('00000000-0000-0000-0000-000000000002','b@x');
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false), set_config('request.jwt.claim.role','authenticated',false);
+update profiles set full_name='Ali Khan', date_of_birth='1995-01-01', gender='male', city='Lahore', area='Bahria Town', education='Master''s', profession='Engineer', mobile='03001234567', is_complete=true where id=auth.uid();
+do $$ begin if (select is_complete from profiles where id=auth.uid()) then raise exception 'should be incomplete without photo'; end if; end $$;
+insert into profile_photos(user_id,url,is_primary) values (auth.uid(),'k1',true);
+insert into profile_photos(user_id,url) values (auth.uid(),'k2'),(auth.uid(),'k3');
+do $$ begin if not (select is_complete from profiles where id=auth.uid()) then raise exception 'should be complete'; end if; end $$;
+do $$ begin insert into profile_photos(user_id,url) values (auth.uid(),'k4'); raise exception 'limit not enforced'; exception when others then if sqlerrm like '%limit not%' then raise; end if; end $$;
+select set_primary_photo((select id from profile_photos where url='k2'));
+do $$ begin if (select count(*) from profile_photos where is_primary)<>1 or not (select is_primary from profile_photos where url='k2') then raise exception 'primary swap'; end if; end $$;
+delete from profile_photos where url='k2';
+do $$ begin if (select count(*) from profile_photos where is_primary)<>1 then raise exception 'promote'; end if; end $$;
+do $$ begin update profiles set area='House 12 Street 4' where id=auth.uid(); raise exception 'area not guarded'; exception when check_violation then null; end $$;
+select 'M02 tests passed';
