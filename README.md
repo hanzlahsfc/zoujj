@@ -1,33 +1,63 @@
-# Zoujj — Matchmaking Platform
+# Zoujj
 
-A privacy-first matchmaking platform for serious marriage profiles: member onboarding, profile management, matchmaking compatibility Q&A, contact requests, packages and payments, referrals, events, and an admin dashboard.
+Member portal and companion WordPress plugins for Zoujj, a matrimonial matchmaking service. The public marketing site is [zoujj.com](https://zoujj.com); the member app is [app.zoujj.com](https://app.zoujj.com).
 
-Built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS 4**, and **Supabase** (Postgres, Auth, Storage, Row Level Security).
+## Screenshots
+
+Public pages only. No member profiles, payment details, or account data are shown.
+
+![Zoujj marketing homepage](docs/screenshots/marketing-home.png)
+
+![Member app sign-in](docs/screenshots/app-login.png)
+
+![Member app sign-up](docs/screenshots/app-signup.png)
+
+![Public packages page](docs/screenshots/app-packages.png)
 
 ## Features
 
-- **Member accounts** — email/password auth, TOTP authenticator MFA, profile completeness gating
-- **Profile wizard** — step-wise profile form with draft auto-save, partner preferences, privacy controls, photo visibility options
-- **Directory & profiles** — filtered member directory, privacy-masked names until a connection is accepted
-- **Matchmaking flow** — contact requests, compatibility Q&A, mutually approved WhatsApp sharing, blocks, shortlists
-- **Packages & payments** — member packages, advance/remaining pricing, payment receipt upload and admin review; payment details and QR are configured via environment variables
-- **Admin dashboard** — create and manage full profiles, publish profiles from WhatsApp text templates, moderation, payments, reports (Excel/CSV), events, staff attribution and audit logs
-- **Events** — event landing pages with entry-fee payment instructions and registration
-- **Referrals** — invite links, referral codes, shareable QR cards and tracking
-- **Profile PDF** — print-ready Classic and Maroon Gold Card templates
-- **Arabic-script support** — bilingual English / Urdu form labels and RTL text
-- **WordPress companion** — website profile popup and WhatsApp chat popup plugin under `wordpress/`
+- **Privacy controls** — members can hide a profile from the directory, choose photo visibility (including blurred or hidden until a request is accepted), and block other members. Names are masked until a contact request is accepted. Mobile numbers stay hidden until both sides agree to share WhatsApp.
+- **Account security** — Google sign-in, email/password sign-in, optional email one-time sign-in, and TOTP authenticator MFA with recovery codes.
+- **Profile review** — admins moderate photos, review auto-filled profiles before they appear in the directory, and can lock admin-managed profiles. Paid packages can include in-person field verification as a service.
+- **Member matching** — step-by-step profile form with draft save, partner preferences, a filtered private directory, contact requests, compatibility Q&A, and shortlists for managed clients.
+- **Packages and payments** — DIY and managed packages, receipt upload, and admin payment review. Account numbers and QR images are loaded from environment variables, not stored in this repository.
+- **Admin tools** — member management, WhatsApp text intake, website popup leads, events, referrals, audit log, and Excel/CSV reports.
+- **Events** — public event landing pages with registration scoped to that event's directory.
+- **WordPress companion** — profile popup and WhatsApp chat popup used on the marketing site (`wordpress/` and `wp-content-mu-zoujj-whatsapp-popup.php`).
+- **English and Urdu** — bilingual form labels and RTL text where the product uses them.
 
-## Tech Stack
+## Tech stack
 
-- Next.js 16, React 19, TypeScript
+- Next.js 16 (App Router), React 19, TypeScript
 - Tailwind CSS 4
-- Supabase (Postgres + RLS, Auth, Storage, RPC functions)
-- Server Actions
-- Vercel deployment
-- SQL migrations in `supabase/migrations/` and offline database tests in `supabase/tests/`
+- Supabase: Postgres, Auth, Storage, Row Level Security, and SQL RPC functions
+- Server Actions and a small set of API routes
+- WordPress plugins for the marketing site
+- Offline database tests with PGlite (`npm run test:db`)
 
-## Getting Started
+## Architecture
+
+```
+zoujj.com (WordPress)
+  profile popup  -->  POST /api/website-registration  -->  Next.js app
+  WhatsApp popup
+
+app.zoujj.com (Next.js)
+  /login, /signup, /mfa     Auth
+  /packages, /legal         Public pages
+  /events/[slug]            Event landing and registration
+  /lounge/*                 Member area (profile, directory, requests, Q&A, packages, referrals, security)
+  /admin/*                  Staff dashboard
+
+Supabase
+  Auth sessions
+  Postgres + RLS + RPC
+  Private storage for photos and payment receipts
+```
+
+The browser talks to Supabase with the public anon key. Privileged admin and registration work uses the service role key on the server only. Member-facing profile reads go through narrow database functions so private fields are not exposed by default.
+
+## Local setup
 
 1. Install dependencies:
 
@@ -35,26 +65,28 @@ Built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind
    npm install
    ```
 
-2. Create `.env.local` (see `.env.example`):
+2. Copy the example env file and fill in values from your own Supabase project:
 
    ```bash
-   NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-key>
-   SUPABASE_SERVICE_ROLE_KEY=<service-role-key>   # server-only, never expose to the browser
-   WEBSITE_REGISTRATION_SECRET=<random-secret>     # optional, for website popup submissions
-   NEXT_PUBLIC_META_PIXEL_ID=<pixel-id>            # optional
-
-   # Payment details shown on package/event payment screens
-   NEXT_PUBLIC_PAYMENT_EASYPAISA_NUMBER=
-   NEXT_PUBLIC_PAYMENT_EASYPAISA_TITLE=
-   NEXT_PUBLIC_PAYMENT_EASYPAISA_QR_URL=
+   cp .env.example .env.local
    ```
 
-3. Link a Supabase project and apply migrations (the remote project uses the Supabase CLI):
+   Required to run the app:
 
-   ```bash
-   supabase link --project-ref <project-ref>
-   ```
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `SUPABASE_SERVICE_ROLE_KEY` (server only)
+
+   Optional, depending on what you are testing:
+
+   - `SUPABASE_INTERNAL_URL`
+   - `WEBSITE_REGISTRATION_SECRET`
+   - `NEXT_PUBLIC_META_PIXEL_ID`
+   - `NEXT_PUBLIC_PAYMENT_EASYPAISA_NUMBER`
+   - `NEXT_PUBLIC_PAYMENT_EASYPAISA_TITLE`
+   - `NEXT_PUBLIC_PAYMENT_EASYPAISA_QR_URL`
+
+3. Apply the SQL files in `supabase/migrations/` to that Supabase project, in filename order. The repo includes `supabase/config.toml` for the Supabase CLI.
 
 4. Start the development server:
 
@@ -62,7 +94,7 @@ Built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind
    npm run dev
    ```
 
-Open `http://localhost:3000`.
+   Open [http://localhost:3000](http://localhost:3000). Unauthenticated visitors are sent to `/login`. Public pages include `/packages`, `/legal`, and `/events/[slug]`.
 
 ## Scripts
 
@@ -72,30 +104,26 @@ Open `http://localhost:3000`.
 | `npm run build` | Production build |
 | `npm run start` | Start the production server |
 | `npm run lint` | Run ESLint |
-| `npm run test:db` | Run offline PGlite migration + RLS smoke tests |
+| `npm run test:db` | Apply migrations in PGlite and run the SQL smoke tests |
 
-## Project Structure
+## Project structure
 
 ```
-src/
-  app/                 App Router pages (auth, lounge, admin, events, API routes)
-  components/          Shared UI, profile card, PDF template, partner preference fields
-  lib/                 Supabase clients, payments, options, matching/preferences helpers
-  app/lounge/          Member area: profile wizard, directory, packages, referrals, security
-  app/admin/           Admin dashboard: members, payments, reports, events, website leads
-  app/events/[slug]/   Public event landing and registration
-supabase/
-  migrations/          Ordered SQL schema, RPC functions and RLS policies
-  tests/               Offline PGlite test suite
-  config.toml          Local Supabase configuration
-wordpress/             WordPress popup plugin used on the marketing site
-docs/                  Technical notes for events and directory filters
-public/                Static assets (fonts, brand imagery)
+src/app/                 App Router pages and API routes
+src/app/lounge/          Member area
+src/app/admin/           Admin dashboard
+src/components/          Shared UI, profile cards, PDF export
+src/lib/                 Supabase clients, payments, matching, photos
+supabase/migrations/     Schema, RPC functions, and RLS policies
+supabase/tests/          Offline PGlite tests
+wordpress/               Marketing-site profile popup plugin
+docs/                    Event notes, directory filter notes, screenshots
+public/                  Static brand assets
 ```
 
-## Security Notes
+## Security notes
 
-- Row Level Security is enforced across member data; public profile fields are exposed through narrow `SECURITY DEFINER` RPC functions.
-- Service-role keys and payment details are provided through server/deployment environment variables, never committed.
-- Member names are masked as initials until a contact request is accepted.
-- Payment receipts and member photos are stored in private Supabase Storage buckets with signed URL access.
+- Row Level Security is enabled on member data. Public profile fields are returned through `SECURITY DEFINER` functions.
+- The service role key and payment details belong in environment variables. Do not commit `.env.local` or live payment values.
+- Profile photos and payment receipts are stored in private buckets and served with signed URLs.
+- This repository is the application source. Live member records stay in the hosted database, not in git.
