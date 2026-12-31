@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import AppHeader from "@/components/app-header";
 import { requireCompleteMember } from "@/lib/member";
 import QAPanel, { type MatchmakingState } from "./qa-panel";
@@ -15,6 +15,10 @@ export default async function ConnectionQAPage({
   if (!/^[0-9a-f-]{36}$/i.test(connectionId)) notFound();
 
   const { supabase, user, profile } = await requireCompleteMember();
+  const { data: requestRows } = await supabase.rpc("my_contact_requests");
+  if (profile?.self_service_paid || (requestRows ?? []).some((r: { id: string; self_service?: boolean }) => r.id === connectionId && r.self_service)) {
+    redirect("/lounge/requests");
+  }
   const { data, error } = await supabase.rpc("get_connection_matchmaking", {
     p_connection_id: connectionId,
   });

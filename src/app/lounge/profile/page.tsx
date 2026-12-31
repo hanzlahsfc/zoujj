@@ -103,7 +103,7 @@ export default async function ProfilePage({
           houseRequired={houseRequiredFor(profile?.created_at)}
           returnTo={returnTo}
         />
-        {editing && !isLocked && (
+        {editing && !isLocked && !profile?.self_service_paid && (
           <Link href="/lounge/answers"
             className="mt-4 flex items-center justify-between bg-white border border-neutral-200 rounded-2xl px-5 py-4 shadow-sm hover:border-[#440D10]/30 transition-colors">
             <div>

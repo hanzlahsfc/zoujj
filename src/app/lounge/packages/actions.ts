@@ -32,10 +32,12 @@ export async function submitPayment(_prev: PayState, form: FormData): Promise<Pa
   if (up) return { error: "Upload failed - please try again." };
 
   const note = String(form.get("note") ?? "").trim() || null;
+  const selfServiceAck = form.get("self_service_ack") === "yes";
   const { error } = await supabase.rpc("submit_payment_request", {
     p_package_id: packageId,
     p_proof_path: path,
     p_note: note,
+    p_self_service_ack: selfServiceAck,
   });
   if (error) {
     await supabase.storage.from(PROOF_BUCKET).remove([path]);

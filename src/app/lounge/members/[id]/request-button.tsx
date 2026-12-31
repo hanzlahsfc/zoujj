@@ -80,12 +80,14 @@ export default function RequestButton({
   questions = [],
   label = "Send contact request",
   skipQuestionsForTierCheck = false,
+  selfService = false,
   contactAllowance = null,
 }: {
   recipient: string;
   questions?: SendQuestion[];
   label?: string;
   skipQuestionsForTierCheck?: boolean;
+  selfService?: boolean;
   contactAllowance?: { used: number; limit: number } | null;
 }) {
   const [open, setOpen] = useState(false);
@@ -100,10 +102,15 @@ export default function RequestButton({
     ? `${contactAllowance.limit} contacts include hain, ${contactAllowance.used} use ho chuke`
     : null;
 
-  if (questions.length === 0 || skipQuestionsForTierCheck) {
+  if (selfService || questions.length === 0 || skipQuestionsForTierCheck) {
     return (
       <form action={action} className="space-y-3">
         <input type="hidden" name="recipient" value={recipient} />
+        {selfService && (
+          <p className="text-xs leading-relaxed text-neutral-500">
+            Self-service: no per-request fee or compatibility questions. If they accept, both numbers are shared and you contact each other directly; ZOUJJ does not coordinate.
+          </p>
+        )}
         {allowanceLine && <p className="text-xs text-neutral-500">{allowanceLine}</p>}
         <button disabled={pending || !!done} onClick={() => navigator.vibrate?.(10)} className={btn}>
           {pending && <Spinner />}

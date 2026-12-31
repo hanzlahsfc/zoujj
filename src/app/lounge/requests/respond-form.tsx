@@ -9,10 +9,12 @@ export default function RespondForm({
   requestId,
   name,
   questions = [],
+  selfService = false,
 }: {
   requestId: string;
   name: string;
   questions?: SendQuestion[];
+  selfService?: boolean;
 }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(respondRequest, {});
   const [confirm, setConfirm] = useState(false);
@@ -72,9 +74,11 @@ export default function RespondForm({
               Accept {name}&apos;s request?
             </h3>
             <p className="mt-1.5 text-center text-[13px] text-neutral-500">
-              Accepting connects your profiles and unlocks mutual compatibility Q&amp;A:
+              {selfService
+                ? "Accepting shares both phone numbers so you can contact each other directly. ZOUJJ does not coordinate self-service conversations."
+                : "Accepting connects your profiles and unlocks mutual compatibility Q&A:"}
             </p>
-            <ul className="mt-3 space-y-1.5 text-[13px] text-neutral-700">
+            {!selfService && <ul className="mt-3 space-y-1.5 text-[13px] text-neutral-700">
               <li className="flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#440D10] shrink-0" /> Clear profile photos &amp; verified details
               </li>
@@ -84,7 +88,7 @@ export default function RespondForm({
               <li className="flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#440D10] shrink-0" /> WhatsApp numbers stay private unless both sides later choose mutual exchange
               </li>
-            </ul>
+            </ul>}
 
             {questions.length > 0 && (
               <div className="mt-5 pt-4 border-t border-neutral-200 space-y-4">
@@ -160,7 +164,7 @@ export default function RespondForm({
                 className="flex-1 min-h-11 inline-flex items-center justify-center gap-2 bg-[#440D10] hover:bg-[#5a1419] active:scale-[0.97] text-white rounded-lg py-2 px-3 text-sm font-semibold transition-all disabled:opacity-50"
               >
                 {pending && !declining && <Spinner />}
-                {pending && !declining ? "Accepting…" : "Accept & view Q&A"}
+                {pending && !declining ? "Accepting…" : selfService ? "Accept & share numbers" : "Accept & view Q&A"}
               </button>
             </div>
             {state.error && <p className="mt-2 text-xs text-red-600">{state.error}</p>}

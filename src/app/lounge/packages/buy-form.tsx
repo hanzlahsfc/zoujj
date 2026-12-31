@@ -30,6 +30,7 @@ export default function BuyForm({ pkg, hasPending, selected }: { pkg: PackageRow
   const fileRef = useRef<HTMLInputElement>(null);
   const [compressing, setCompressing] = useState(false);
   const spec = resolveManagedSpec(pkg);
+  const isSelfService = pkg.label === "Self-Service";
 
   const onPick = async () => {
     const el = fileRef.current;
@@ -64,7 +65,9 @@ export default function BuyForm({ pkg, hasPending, selected }: { pkg: PackageRow
       >
         {hasPending
           ? "Payment under review"
-          : spec
+          : isSelfService
+            ? `Choose Self-Service (${pkr(pkg.price_pkr)})`
+            : spec
             ? `Choose ${spec.label} (${spec.advanceLabel} Advance)`
             : `Choose ${pkr(pkg.price_pkr)}`}
       </button>
@@ -94,6 +97,10 @@ export default function BuyForm({ pkg, hasPending, selected }: { pkg: PackageRow
                     {spec.remainingHeading} — {spec.remainingTerms}
                   </p>
                 </div>
+              ) : isSelfService ? (
+                <p className="mt-1 text-[13px] text-neutral-500">
+                  One-time payment. The plan activates after receipt approval.
+                </p>
               ) : (
                 <p className="mt-1 text-[13px] text-neutral-500">
                   {pkg.contact_limit != null ? `${pkg.contact_limit} contacts` : ""}
@@ -141,6 +148,20 @@ export default function BuyForm({ pkg, hasPending, selected }: { pkg: PackageRow
                   </p>
                 )}
               </div>
+              {isSelfService && (
+                <label className="flex items-start gap-2.5 rounded-xl border border-neutral-200 bg-white p-3 text-xs leading-relaxed text-neutral-600">
+                  <input
+                    type="checkbox"
+                    name="self_service_ack"
+                    value="yes"
+                    required
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-[#440D10]"
+                  />
+                  <span>
+                    I will create and manage my profile and conversations myself. ZOUJJ will not call, message, verify, or coordinate these matches and is not responsible for profile information or conversations. If a request is accepted, both phone numbers will be shared.
+                  </span>
+                </label>
+              )}
               <input name="note" placeholder="Transaction reference (optional)" maxLength={200} className={input} />
 
               <div className="flex gap-2 pt-1">

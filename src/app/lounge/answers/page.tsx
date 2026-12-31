@@ -1,4 +1,5 @@
 import AppHeader from "@/components/app-header";
+import { redirect } from "next/navigation";
 import { requireCompleteMember } from "@/lib/member";
 import { STAGE_HEADING_UR, type GenderType } from "@/lib/matchmaking";
 import MyAnswers, { type MyQuestionRow } from "./my-answers";
@@ -8,6 +9,7 @@ export const metadata = { title: "My answers - Zoujj" };
 
 export default async function AnswersPage() {
   const { supabase, user, profile } = await requireCompleteMember();
+  if (profile?.self_service_paid) redirect("/lounge");
   const { data } = await supabase.rpc("get_my_qa");
   const questions = (data ?? []) as MyQuestionRow[];
   const answered = questions.filter((q) => q.my_answer_index != null).length;

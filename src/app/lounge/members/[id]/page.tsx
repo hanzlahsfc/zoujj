@@ -83,6 +83,7 @@ type Detail = {
 
 type ViewerEventRow = {
   event_id?: string | null;
+  self_service_paid?: boolean;
 };
 
 function IconLock({ className = "h-3.5 w-3.5" }: { className?: string }) {
@@ -136,30 +137,36 @@ export default async function MemberPage({ params }: PageProps<"/lounge/members/
   // rules for everyone, event or main, so no event allowance is read here.
   const viewerEventRes = await supabase
     .from("profiles")
-    .select("event_id")
+    .select("event_id, self_service_paid")
     .eq("id", user.id)
     .maybeSingle();
   const viewerEventRow = (viewerEventRes.data as ViewerEventRow | null) ?? null;
+  const viewerSelfService = !!viewerEventRow?.self_service_paid || !!profile?.self_service_paid;
   const viewerEventId = isEventProfile(viewerEventRow?.event_id) ? viewerEventRow.event_id : null;
   const profileEventId = isEventProfile(m.event_id) ? m.event_id : null;
   const sameEvent = viewerEventId !== null && profileEventId !== null && viewerEventId === profileEventId;
   // Main vs main is unchanged; any other mismatch means the profile belongs to
   // another group (main viewer + event profile, event viewer + main profile, or two events).
   const differentGroup = (viewerEventId ?? null) !== (profileEventId ?? null);
+  const { data: requestRows } = m.request_id
+    ? await supabase.rpc("my_contact_requests")
+    : { data: [] };
+  const selfServiceConnection = !!(requestRows as { id: string; self_service?: boolean }[] | null)
+    ?.find((r) => r.id === m.request_id)?.self_service;
 
   const viewerTier: PackageTier = profile?.package_tier ?? "free";
   const viewerIsAdminManaged = !!profile?.is_admin_managed;
   const viewerIsBigPackage = isBigPackageTier(viewerTier);
   const viewerCannotSelfSend = viewerIsBigPackage || viewerIsAdminManaged;
   const needsUpgrade = tierRank(viewerTier) < tierRank(m.package_tier);
-  const canOfferFreeShare = !m.connected && !viewerCannotSelfSend && !m.request_status && !differentGroup;
+  const canOfferFreeShare = !m.connected && !viewerCannotSelfSend && !viewerSelfService && !m.request_status && !differentGroup;
 
   // Client decision on 15 Dec: no event-specific contact limit. Event members
   // use the same package and points rules as everyone else.
   const eventContactAllowance = null as { used: number; limit: number } | null;
   const hasEventAllowanceLeft = false;
 
-  const { data: myQa } = await supabase.rpc("get_my_qa");
+  const { data: myQa } = viewerSelfService ? { data: [] } : await supabase.rpc("get_my_qa");
   const unanswered: SendQuestion[] = (myQa ?? [])
     .filter((q: { my_answer_index: number | null }) => q.my_answer_index == null)
     .map((q: { question_id: number; question_en: string; question_ur: string | null; options: string[]; sort: number; target_gender: GenderType | null }) => ({
@@ -345,7 +352,12 @@ export default async function MemberPage({ params }: PageProps<"/lounge/members/
               </div>
               {!m.connected && m.request_status !== "closed" && (
                 <p className="mt-3.5 flex items-center gap-1.5 text-[13px] text-white/75 print:hidden">
-                  <IconLock className="h-3.5 w-3.5 shrink-0" /> Clear photos and compatibility Q&amp;A unlock after they accept. WhatsApp numbers unlock by mutual consent after Q&amp;A.
+                  <IconLock className="h-3.5 w-3.5 shrink-0" />
+                  {selfServiceConnection
+                    ? "Accepting a request shares phone numbers directly; ZOUJJ does not coordinate."
+                    : viewerSelfService
+                      ? "Your self-service requests show phone numbers after the other member accepts."
+                      : "Clear photos and compatibility Q&A unlock after they accept. WhatsApp numbers unlock by mutual consent after Q&A."}
                 </p>
               )}
             </section>
@@ -406,7 +418,7 @@ export default async function MemberPage({ params }: PageProps<"/lounge/members/
                       >
                         <span className="grid place-items-center h-9 w-9 rounded-full bg-[#440D10]/10 text-[#440D10] shrink-0"><IconPhone /></span>
                         <span className="min-w-0">
-                          <span className="block text-[11px] text-neutral-500">WhatsApp / Mobile (Mutually Shared)</span>
+                          <span className="block text-[11px] text-neutral-500">{selfServiceConnection ? "WhatsApp / Mobile (Request accepted)" : "WhatsApp / Mobile (Mutually Shared)"}</span>
                           <span className="block text-sm font-semibold text-[#440D10] truncate">{m.mobile}</span>
                         </span>
                       </a>
@@ -415,7 +427,7 @@ export default async function MemberPage({ params }: PageProps<"/lounge/members/
                         <span className="grid place-items-center h-9 w-9 rounded-full bg-neutral-200/70 text-neutral-500 shrink-0"><IconLock className="h-4 w-4" /></span>
                         <span className="min-w-0">
                           <span className="block text-[11px] text-neutral-400">WhatsApp / Mobile</span>
-                          <span className="block text-xs font-medium text-neutral-600">Shared after mutual consent in Q&amp;A</span>
+                          <span className="block text-xs font-medium text-neutral-600">{selfServiceConnection ? "Shown after request acceptance" : "Shared after mutual consent in Q&A"}</span>
                         </span>
                       </div>
                     )}
@@ -424,7 +436,7 @@ export default async function MemberPage({ params }: PageProps<"/lounge/members/
                       <span className="min-w-0"><span className="block text-[11px] text-neutral-400">Email</span><span className="block text-sm font-semibold truncate break-all">{m.email || "-"}</span></span>
                     </a>
                   </div>
-                  {m.request_id && (
+                  {m.request_id && !selfServiceConnection && (
                     <Link
                       href={`/lounge/qa/${m.request_id}`}
                       className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[#440D10] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#5a1419] active:scale-[0.98] transition-all"
@@ -448,7 +460,9 @@ export default async function MemberPage({ params }: PageProps<"/lounge/members/
                 </p>
               ) : m.request_status === "pending" ? (
                 <p className="mt-2.5 text-sm text-neutral-500">
-                  {m.request_outgoing ? "Your request is pending - compatibility answers unlock once they accept." : <>They sent you a request. <Link href="/lounge/requests" className="font-semibold text-[#440D10] hover:underline">Respond</Link></>}
+                  {m.request_outgoing
+                    ? selfServiceConnection ? "Your request is pending; phone numbers show if they accept." : "Your request is pending - compatibility answers unlock once they accept."
+                    : <>They sent you a request. <Link href="/lounge/requests" className="font-semibold text-[#440D10] hover:underline">Respond</Link></>}
                 </p>
               ) : m.request_status === "rejected" || m.request_status === "admin_rejected" ? (
                 <p className="mt-2.5 text-sm text-neutral-500">This request was declined.</p>
@@ -499,15 +513,17 @@ export default async function MemberPage({ params }: PageProps<"/lounge/members/
               ) : (
                 <div className="mt-3.5 max-w-sm">
                   <p className="text-sm text-neutral-500 mb-2">
-                    Send a request to connect, review compatibility Q&amp;A, and mutually exchange contact details.
+                    {viewerSelfService
+                      ? "Send a simple request. If accepted, both phone numbers are shared and you connect directly."
+                      : "Send a request to connect, review compatibility Q&A, and mutually exchange contact details."}
                   </p>
-                  {!eventContactAllowance && (
+                  {!eventContactAllowance && !viewerSelfService && (
                     <p className="text-xs text-neutral-400 mb-3">
                       {points.used} used, {points.total} left
                       {share?.they_offered ? " · free if you send (they offered to share)" : " · 1 point per request"}
                     </p>
                   )}
-                  {(points.total < 1 && !share?.they_offered && !hasEventAllowanceLeft) ? (
+                  {!viewerSelfService && points.total < 1 && !share?.they_offered && !hasEventAllowanceLeft ? (
                     <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 space-y-2">
                       <p className="text-sm font-medium text-amber-900">No contact points left</p>
                       <p className="text-xs text-amber-800 text-right" dir="rtl" lang="ur">
@@ -525,7 +541,8 @@ export default async function MemberPage({ params }: PageProps<"/lounge/members/
                       recipient={m.id}
                       questions={unanswered}
                       skipQuestionsForTierCheck={viewerTier !== m.package_tier}
-                      label={share?.they_offered ? "Send request (free)" : "Send contact request"}
+                      selfService={viewerSelfService}
+                      label={viewerSelfService ? "Send request" : share?.they_offered ? "Send request (free)" : "Send contact request"}
                       contactAllowance={eventContactAllowance}
                     />
                   )}
@@ -562,7 +579,7 @@ export default async function MemberPage({ params }: PageProps<"/lounge/members/
           profileCode={m.profile_code}
         />
       )}
-      {m.request_id && m.request_status === "accepted" && <QAFloatingButton connectionId={m.request_id} />}
+      {m.request_id && m.request_status === "accepted" && !selfServiceConnection && <QAFloatingButton connectionId={m.request_id} />}
     </main>
   );
 }

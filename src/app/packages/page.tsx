@@ -17,6 +17,38 @@ export default function PackagesPage() {
       </div>
 
       <div className="zj-pricing-pricing">
+        <section className="zj-pricing-group" id="self-service-package">
+          <header className="zj-pricing-heading">
+            <h2>Self-Service Option</h2>
+            <p>
+              Choose this optional one-time plan, or continue to one of the three paid coordination packages below.
+            </p>
+          </header>
+          <div className="zj-pricing-grid">
+            <article className="zj-pricing-card">
+              <p className="zj-pricing-price">
+                Rs. 1,000 <small>One-time payment</small>
+              </p>
+              <ul>
+                <li>Create and manage your own profile</li>
+                <li>Send unlimited contact requests after payment approval</li>
+                <li>Phone numbers are shared when a request is accepted</li>
+                <li>Existing photo blur and profile privacy stay in place</li>
+              </ul>
+              <p className="zj-pricing-note">
+                Self-service members manage profiles and conversations themselves. ZOUJJ does not call, message, verify, or coordinate these matches, and is not responsible for their profile information or conversations.
+              </p>
+              <a
+                href="/lounge/packages?plan=1"
+                aria-label="Choose Self-Service, one-time payment of Rs. 1,000"
+                className="zj-pricing-choose"
+              >
+                Choose Self-Service
+              </a>
+            </article>
+          </div>
+        </section>
+
         {/* Managed Packages */}
         <section className="zj-pricing-group" id="managed-packages">
           <header className="zj-pricing-heading">

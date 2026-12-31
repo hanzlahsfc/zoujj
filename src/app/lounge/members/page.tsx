@@ -74,6 +74,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/lounge/m
   
   const ageMin = Number(one("age_min")) || null;
   const ageMax = Number(one("age_max")) || null;
+  const search = (one("search") ?? "").trim().slice(0, 100) || null;
   const after = one("after"); // "<iso>_<uuid>"
   const [afterCreated, afterId] = after?.split("_") ?? [];
 
@@ -111,7 +112,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/lounge/m
   const { data, error } = await supabase.rpc("directory_page", {
     p_city: city, p_age_min: ageMin, p_age_max: ageMax, p_gender: gender,
     p_marital_status: maritalStatus, p_education: education, p_profession: profession, p_sect: sect,
-    p_overseas: overseas,
+    p_overseas: overseas, p_search: search,
     p_after_created: afterCreated || null, p_after_id: afterId || null, p_limit: PAGE + 1,
   });
   const rows = (data ?? []) as Row[];
@@ -127,6 +128,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/lounge/m
     if (cityParam) p.set("city", cityParam);
     if (ageMin) p.set("age_min", String(ageMin));
     if (ageMax) p.set("age_max", String(ageMax));
+    if (search) p.set("search", search);
     if (g === "female" || g === "male" || g === "all") p.set("gender", g);
     if (maritalStatus) p.set("marital_status", maritalStatus);
     if (education) p.set("education", education);
@@ -136,7 +138,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/lounge/m
     return `?${p}`;
   };
   const last = page[page.length - 1];
-  const filtering = !!(cityParam || ageMin || ageMax || g === "female" || g === "male" || g === "all" || maritalStatus || education || profession || sect);
+  const filtering = !!(cityParam || ageMin || ageMax || search || g === "female" || g === "male" || g === "all" || maritalStatus || education || profession || sect);
 
   return (
     <main className="min-h-screen bg-neutral-50">
@@ -201,6 +203,17 @@ export default async function MembersPage({ searchParams }: PageProps<"/lounge/m
               {lookingFor !== "male" && <option value="male">Groom (Male)</option>}
               <option value="all">Everyone</option>
             </select>
+          </label>
+          <label className="min-w-[220px] flex-1 max-w-sm block">
+            <span className="text-xs font-semibold text-neutral-500 uppercase tracking-wide">Search profiles</span>
+            <input
+              type="search"
+              name="search"
+              defaultValue={search ?? ""}
+              maxLength={100}
+              placeholder="Name, city, profession or profile code"
+              className="mt-1.5 w-full min-h-11 border border-neutral-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#440D10]/30 focus:border-[#440D10]/50"
+            />
           </label>
           {/* Enabled filters from config */}
           {enabledFilters.filter(f => !["city", "gender", "age"].includes(f.key)).map((f) => (

@@ -18,6 +18,7 @@ type Req = {
   status: "pending" | "pending_admin" | "accepted" | "rejected" | "admin_rejected" | "closed";
   created_at: string;
   photo_key: string | null;
+  self_service: boolean;
 };
 
 function statusPill(r: Req) {
@@ -62,7 +63,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/lounge/
   const reqs = (data ?? []) as Req[];
 
   type SenderAnswer = { question_id: number; question_ur: string | null; question_en: string; sort: number; answer: string };
-  const freshIncoming = reqs.filter((r) => !r.outgoing && r.status === "pending");
+  const freshIncoming = reqs.filter((r) => !r.outgoing && r.status === "pending" && !r.self_service);
   const answerRows = await Promise.all(
     freshIncoming.map((r) => supabase.rpc("get_request_answers", { p_connection_id: r.id }))
   );
@@ -101,7 +102,14 @@ export default async function RequestsPage({ searchParams }: PageProps<"/lounge/
         <span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} />{s.label}
       </span>
     );
-    const qa = (
+    const qa = r.self_service ? (
+      <Link
+        href={`/lounge/members/${r.other_id}`}
+        className="shrink-0 rounded-full bg-[#440D10]/10 px-3 py-1.5 text-xs font-medium text-[#440D10] hover:bg-[#440D10]/15 transition-colors"
+      >
+        Contact details
+      </Link>
+    ) : (
       <Link
         href={`/lounge/qa/${r.id}`}
         className="shrink-0 flex items-center gap-1.5 rounded-full bg-[#440D10]/10 px-3 py-1.5 text-xs font-medium text-[#440D10] hover:bg-[#440D10]/15 transition-colors"
@@ -209,7 +217,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/lounge/
                           View profile <Chevron />
                         </Link>
                       </div>
-                      <div className="mt-4 rounded-xl bg-neutral-50 border border-neutral-200 p-3.5 space-y-3">
+                      {!r.self_service && <div className="mt-4 rounded-xl bg-neutral-50 border border-neutral-200 p-3.5 space-y-3">
                         <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-400">Their answers — review before you decide</p>
                         {(senderAnswers.get(r.id) ?? []).length === 0 ? (
                           <p className="text-xs text-neutral-400">No compatibility answers submitted.</p>
@@ -224,9 +232,14 @@ export default async function RequestsPage({ searchParams }: PageProps<"/lounge/
                             </div>
                           ))
                         )}
-                      </div>
+                      </div>}
                       <div className="mt-4">
-                        <RespondForm requestId={r.id} name={r.display_name} questions={unanswered} />
+                        <RespondForm
+                          requestId={r.id}
+                          name={r.display_name}
+                          questions={r.self_service ? [] : unanswered}
+                          selfService={r.self_service}
+                        />
                       </div>
                     </div>
                   ))}
@@ -252,7 +265,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/lounge/
 
         <p className="flex items-center justify-center gap-1.5 px-4 text-center text-xs text-neutral-400">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 shrink-0" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
-          Read their answers before you decide; WhatsApp numbers are shared only by mutual consent.
+          Phone numbers stay private until both sides agree to connect. Self-service request acceptance shares the numbers directly.
         </p>
       </div>
     </main>

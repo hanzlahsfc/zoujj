@@ -19,6 +19,11 @@ export const metadata = { title: "Packages - Zoujj" };
 
 const TIERS: { type: PackageRow["type"]; eyebrow?: string; title: string; sub: string }[] = [
   {
+    type: "diy_local",
+    title: "Self-Service",
+    sub: "Optional one-time access. Build your own profile and manage conversations directly; no ZOUJJ coordination.",
+  },
+  {
     type: "managed",
     eyebrow: LIVE_MANAGED_SECTION.eyebrow,
     title: LIVE_MANAGED_SECTION.title,
@@ -46,7 +51,7 @@ export default async function PackagesPage({
   const [{ data: me }, { data: pkgs }, { data: txs }, points] = await Promise.all([
     supabase
       .from("profiles")
-      .select("contact_credits, package_valid_until, package_tier")
+      .select("contact_credits, package_valid_until, package_tier, self_service_paid")
       .eq("id", user.id)
       .single(),
     supabase
@@ -61,7 +66,8 @@ export default async function PackagesPage({
       .order("created_at", { ascending: false }),
     getPoints(supabase),
   ]);
-  const packages = (pkgs ?? []) as unknown as (PackageRow & { sort: number })[];
+  const packages = ((pkgs ?? []) as unknown as (PackageRow & { sort: number })[])
+    .filter((p) => p.type === "managed" || (p.type === "diy_local" && p.label === "Self-Service"));
   const history = (txs ?? []).map((t) => {
     const pk = t.packages as unknown as { label: string; price_pkr: number } | null;
     return { ...t, package_label: pk?.label ?? "Package", price_pkr: pk?.price_pkr ?? 0 };
@@ -69,6 +75,7 @@ export default async function PackagesPage({
   const hasPending = history.some((t) => t.status === "pending");
   const validUntil = me?.package_valid_until ? new Date(me.package_valid_until) : null;
   const currentTier = (me?.package_tier ?? profile?.package_tier ?? "free") as keyof typeof PACKAGE_TIER_LABELS;
+  const selfServicePaid = !!(me as { self_service_paid?: boolean } | null)?.self_service_paid;
 
   const orderedTiers = highlightManaged
     ? [...TIERS.filter((t) => t.type === "managed"), ...TIERS.filter((t) => t.type !== "managed")]
@@ -82,7 +89,7 @@ export default async function PackagesPage({
         <div>
           <h1 className="text-xl font-semibold">Packages</h1>
           <p className="text-sm text-neutral-500 mt-1">
-            Choose the package that suits you — self-service contact bundles or personalized matchmaking packages.
+            Choose the optional one-time self-service plan or one of the paid coordination packages.
           </p>
         </div>
 
@@ -109,7 +116,7 @@ export default async function PackagesPage({
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-400">Contact points</p>
             <p className="mt-1 text-2xl font-semibold text-[#440D10]">
-              {points.used} used, {points.total} left
+              {selfServicePaid ? "Unlimited self-service requests" : `${points.used} used, ${points.total} left`}
             </p>
             <p className="text-xs text-neutral-400 mt-0.5">
               {points.purchased} package · {points.referral} referral
@@ -135,6 +142,7 @@ export default async function PackagesPage({
           const list = packages.filter((p) => p.type === t.type);
           if (!list.length) return null;
           const isManaged = t.type === "managed";
+          const isSelfService = t.type === "diy_local";
           return (
             <section
               key={t.type}
@@ -154,7 +162,7 @@ export default async function PackagesPage({
                 <h2 className="text-base font-semibold text-neutral-900">{t.title}</h2>
                 <p className="text-sm text-neutral-500 max-w-2xl">{t.sub}</p>
               </div>
-              <div className="grid sm:grid-cols-3 gap-4 items-stretch">
+              <div className={`grid ${isSelfService ? "sm:grid-cols-2" : "sm:grid-cols-3"} gap-4 items-stretch`}>
                 {list.map((p) => {
                   const spec = resolveManagedSpec(p);
                   return (
@@ -167,7 +175,21 @@ export default async function PackagesPage({
                           : "border-neutral-200"
                       }`}
                     >
-                      {spec ? (
+                      {isSelfService ? (
+                        <>
+                          <div>
+                            <h3 className="text-lg font-bold text-neutral-900">Self-Service</h3>
+                            <p className="mt-2.5 text-xl font-bold text-[#440D10]">{pkr(p.price_pkr)} · one time</p>
+                          </div>
+                          <ul className="mt-4 mb-4 space-y-2 text-sm text-neutral-700 flex-1">
+                            <li>Create and manage your own profile</li>
+                            <li>Unlimited requests after payment approval</li>
+                            <li>Numbers show after a request is accepted</li>
+                            <li>No calls, messages, verification, or coordination by ZOUJJ; users manage their own information and conversations</li>
+                            <li>Photo blur and profile privacy remain unchanged</li>
+                          </ul>
+                        </>
+                      ) : spec ? (
                         <>
                           <div>
                             <h3 className="text-lg font-bold text-neutral-900">{spec.label}</h3>
@@ -225,7 +247,11 @@ export default async function PackagesPage({
                       )}
 
                       <div className="mt-auto">
-                        <BuyForm key={String(selectedPlan === p.sort)} pkg={p} hasPending={hasPending} selected={selectedPlan === p.sort} />
+                        {isSelfService && selfServicePaid ? (
+                          <p className="rounded-lg bg-emerald-50 px-3 py-2 text-center text-sm font-semibold text-emerald-700">Self-Service active</p>
+                        ) : (
+                          <BuyForm key={String(selectedPlan === p.sort)} pkg={p} hasPending={hasPending} selected={selectedPlan === p.sort} />
+                        )}
                       </div>
                     </div>
                   );
