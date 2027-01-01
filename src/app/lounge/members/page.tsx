@@ -13,6 +13,7 @@ const PAGE = 12;
 type Row = {
   id: string; display_name: string; city: string | null; current_city: string | null; area: string | null; age: number | null;
   profession: string | null; photo_key: string | null; photo_privacy: string | null; connected: boolean; created_at: string;
+  profile_code: string | null;
 };
 
 // Photo variant each viewer may sign: clear only when connected or the member
@@ -268,6 +269,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/lounge/m
                     jpg={img?.jpg ?? null}
                     alt=""
                     emptyLabel={isPhotoExemptProfession(r.profession) ? PHOTO_EXEMPT_EMPTY_LABEL : undefined}
+                    emptyCode={isPhotoExemptProfession(r.profession) ? undefined : r.profile_code}
                     className="w-full aspect-[4/5] object-cover bg-gradient-to-br from-[#440D10]/10 to-[#7a2230]/15"
                   />
                   {r.connected ? (
