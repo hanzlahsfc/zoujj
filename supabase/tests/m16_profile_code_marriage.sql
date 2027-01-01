@@ -40,17 +40,17 @@ declare
   second_code text;
 begin
   select profile_code into viewer_code from public.profiles where id = '00000000-0000-0000-0000-000000000061';
-  if viewer_code !~ '^LHR-B[0-9]+-1-[0-9]{5}$' then
+  if viewer_code !~ '^LHR-M[0-9]+-1-[0-9]{5}$' then
     raise exception 'viewer code format is wrong: %', coalesce(viewer_code, 'null');
   end if;
 
   select profile_code into first_code from public.profiles where id = '00000000-0000-0000-0000-000000000062';
-  if first_code !~ '^LHR-G[0-9]+-1-[0-9]{5}$' then
+  if first_code !~ '^LHR-F[0-9]+-1-[0-9]{5}$' then
     raise exception 'first marriage code format is wrong: %', coalesce(first_code, 'null');
   end if;
 
   select profile_code into second_code from public.profiles where id = '00000000-0000-0000-0000-000000000063';
-  if second_code !~ '^KHI-G[0-9]+-2-[0-9]{5}$' then
+  if second_code !~ '^KHI-F[0-9]+-2-[0-9]{5}$' then
     raise exception 'second marriage code format is wrong: %', coalesce(second_code, 'null');
   end if;
 end $$;
@@ -97,14 +97,14 @@ begin
   select profile_code into first_code
   from public.directory_page()
   where id = '00000000-0000-0000-0000-000000000062';
-  if first_code is null or first_code !~ '^LHR-G[0-9]+-1-[0-9]{5}$' then
+  if first_code is null or first_code !~ '^LHR-F[0-9]+-1-[0-9]{5}$' then
     raise exception 'directory did not return the first marriage profile code: %', coalesce(first_code, 'null');
   end if;
 
   select profile_code into second_code
   from public.directory_page()
   where id = '00000000-0000-0000-0000-000000000063';
-  if second_code is null or second_code !~ '^KHI-G[0-9]+-2-[0-9]{5}$' then
+  if second_code is null or second_code !~ '^KHI-F[0-9]+-2-[0-9]{5}$' then
     raise exception 'directory did not return the second marriage profile code: %', coalesce(second_code, 'null');
   end if;
 

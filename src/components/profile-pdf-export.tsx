@@ -9,7 +9,7 @@ type TemplateId = "classic" | "navy";
  * Admin-only PDF export controls: pick a profile template, then open the
  * browser print dialog. "Navy Gold" prints the separate card sheet rendered on
  * the member page; "Classic" prints the normal profile page.
- * The downloaded file is named with the profile code (e.g. LHR-B23-1-90435).
+ * The downloaded file is named with the profile code (e.g. LHR-M23-1-90435).
  */
 export default function ProfilePdfExport({
   name,
