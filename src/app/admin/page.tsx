@@ -169,6 +169,29 @@ export default async function AdminHome() {
         </div>
       </div>
 
+      <form action="/admin/users" method="get" className="bg-white border border-neutral-200 rounded-2xl p-4 shadow-sm">
+        <label htmlFor="admin-member-search" className="block text-sm font-semibold mb-2">
+          Search profiles
+        </label>
+        <div className="flex gap-2">
+          <input
+            id="admin-member-search"
+            name="q"
+            type="search"
+            enterKeyHint="search"
+            required
+            placeholder="Profile code (e.g. LHR-F27-1-13593), name, email, mobile or city"
+            className="flex-1 min-w-0 border border-neutral-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#440D10]/30 focus:border-[#440D10]/50"
+          />
+          <button className="bg-[#440D10] hover:bg-[#5a1419] active:scale-[0.97] transition-all text-white rounded-lg px-4 py-2 text-sm font-semibold">
+            Search
+          </button>
+        </div>
+        <p className="text-xs text-neutral-500 mt-2">
+          Enter a full profile code to open that profile directly.
+        </p>
+      </form>
+
       {attention.length === 0 ? (
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">All clear - nothing needs your attention.</div>
       ) : (
