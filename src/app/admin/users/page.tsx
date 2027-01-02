@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
 import { PACKAGE_TIER_SHORT, type PackageTier } from "@/lib/payments";
 import { MARRIAGE_TIMELINES } from "@/lib/options";
@@ -41,6 +42,11 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin/use
   });
   const rows = (data ?? []) as U[];
   const total = rows[0]?.total ?? 0;
+  // Typing a full profile code (e.g. LHR-F27-1-13593) opens that profile
+  // directly so staff can edit it without an extra tap on the result row.
+  if (rows.length === 1 && /^[a-z]{2,6}-[fm]\d{1,3}-\d-\d{5}$/i.test(q)) {
+    redirect(`/admin/users/${rows[0].id}`);
+  }
   const link = (p: number) => `/admin/users?${new URLSearchParams({ ...(q && { q }), ...(status && { status }), ...(timeline && { timeline }), page: String(p) })}`;
 
   return (
@@ -61,7 +67,9 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin/use
         <input
           name="q"
           defaultValue={q}
-          placeholder="Search email, name, mobile, staff ID or member ID"
+          type="search"
+          enterKeyHint="search"
+          placeholder="Search profile code (e.g. LHR-F27-1-13593), name, email, mobile or city"
           className="flex-1 min-w-48 border border-neutral-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#440D10]/30 focus:border-[#440D10]/50"
         />
         <select
